@@ -179,7 +179,6 @@ fetch('/api/posts').then(r => r.json()).then(d => {
     const cap = document.createElement('figcaption');
     const b = document.createElement('b'); b.textContent = p.watch; cap.append(b);
     if (p.story) { const sp = document.createElement('span'); sp.textContent = p.story; cap.append(sp); }
-    if (p.sample) { const sm = document.createElement('small'); sm.textContent = 'Sample · Photo: ' + p.credit + ' / Unsplash'; sm.style.cssText = 'color:#8D98AD;font-size:12px;margin-top:4px'; cap.append(sm); }
     fig.append(img, cap); a.append(fig); return a;
   }));
   start();
