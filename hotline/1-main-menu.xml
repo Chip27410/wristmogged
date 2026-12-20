@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- TwiML Bin #1: "Wrist Mog Main Menu"
-     Before saving: replace PASTE_BIN_2_URL_HERE with the URL of TwiML Bin #2. -->
+     Before saving: replace https://handler.twilio.com/twiml/EHd2c8973a6824e71eb4b2f3f6b29b22a1 with the URL of TwiML Bin #2. -->
 <Response>
   <Say voice="Polly.Matthew">
     Thank you for calling the Wrist Mog Crisis Line.
     You are not alone. Please put down the measuring tape.
   </Say>
   <Pause length="1"/>
-  <Gather numDigits="1" timeout="8" method="POST" action="PASTE_BIN_2_URL_HERE">
+  <Gather numDigits="1" timeout="8" method="POST" action="https://handler.twilio.com/twiml/EHd2c8973a6824e71eb4b2f3f6b29b22a1">
     <Say voice="Polly.Matthew">
       If you were mogged during a handshake, press 1.
       If you were mogged by a dive watch the size of a hockey puck, press 2.
