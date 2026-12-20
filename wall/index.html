@@ -37,7 +37,8 @@ header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-con
 .card .b{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px}
 .card h3{font-size:21px;overflow-wrap:anywhere}
 .card p{margin:0;color:var(--soft);font-size:15px;overflow-wrap:anywhere}
-.card time{color:var(--mute);font-size:13px}
+.card time,.credit{color:var(--mute);font-size:13px}
+.credit a{color:var(--soft)}
 .empty{grid-column:1/-1;text-align:center;padding:64px 20px;border:2px dashed var(--line);border-radius:18px;color:var(--soft)}
 .empty h3{font-size:26px;color:var(--ink);margin-bottom:8px}
 .status{color:var(--mute);font-size:15px;margin:0 0 20px}
@@ -126,7 +127,12 @@ function card(p) {
   const b = document.createElement('figcaption'); b.className = 'b';
   const h = document.createElement('h3'); h.textContent = p.watch; b.append(h);
   if (p.story) { const s = document.createElement('p'); s.textContent = p.story; b.append(s); }
-  const t = document.createElement('time'); t.textContent = when(p.at); b.append(t);
+  if (p.sample) {
+    const c = document.createElement('small'); c.className = 'credit';
+    c.append('Sample · Photo: ');
+    const a = document.createElement('a'); a.href = p.creditUrl; a.textContent = p.credit; a.rel = 'noopener'; a.target = '_blank';
+    c.append(a, ' / Unsplash'); b.append(c);
+  } else { const t = document.createElement('time'); t.textContent = when(p.at); b.append(t); }
   fig.append(img, b); return fig;
 }
 function emptyWall() {
@@ -138,8 +144,9 @@ async function load() {
     const r = await fetch('/api/posts');
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);
-    $('n').textContent = d.posts.length;
-    $('st').textContent = d.posts.length ? 'Newest first.' : '';
+    const real = d.posts.filter(p => !p.sample).length;
+    $('n').textContent = real;
+    $('st').textContent = real ? 'Newest first.' : 'Sample photos to get things started. Yours could be first.';
     if (d.posts.length) $('grid').replaceChildren(...d.posts.map(card)); else emptyWall();
   } catch (e) {
     $('st').textContent = 'Could not load the wall right now. Try refreshing.';

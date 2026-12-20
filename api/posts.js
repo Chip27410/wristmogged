@@ -1,5 +1,6 @@
 import { list } from '@vercel/blob';
 import { readJson } from './_lib.js';
+import { samples, SAMPLE_UNTIL } from './_samples.js';
 
 export default async function handler(req, res) {
   try {
@@ -8,6 +9,7 @@ export default async function handler(req, res) {
       .filter(Boolean)
       .map(({ id, img, watch, story, at, ref }) => ({ id, img, watch, story, at, ref }))
       .sort((a, b) => b.at - a.at);
+    if (posts.length < SAMPLE_UNTIL) posts.push(...samples);
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=300');
     return res.status(200).json({ posts });
   } catch (e) {

@@ -78,10 +78,11 @@ async function load() {
     const [p, l] = await Promise.all([api('/api/pending'), fetch('/api/posts?fresh=' + Date.now()).then(r => r.json())]);
     try { sessionStorage.setItem('wm-admin', key); } catch {}
     $('main').hidden = false; $('login').hidden = true; $('m').textContent = '';
-    $('pc').textContent = p.pending.length; $('ac').textContent = (l.posts || []).length;
+    $('pc').textContent = p.pending.length; const live = (l.posts || []).filter(x => !x.sample);
+    $('ac').textContent = live.length;
     $('pending').replaceChildren(...p.pending.map(x => card(x, [['Approve', 'approve'], ['Reject', 'reject', 1]])));
     if (!p.pending.length) $('pending').textContent = 'Queue is clear.';
-    $('live').replaceChildren(...(l.posts || []).map(x => card(x, [['Remove from wall', 'remove', 1]])));
+    $('live').replaceChildren(...live.map(x => card(x, [['Remove from wall', 'remove', 1]])));
   } catch (e) {
     $('m').textContent = e.message; $('m').className = 'msg err';
     $('login').hidden = false;
