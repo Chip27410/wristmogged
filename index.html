@@ -20,12 +20,12 @@ a{color:#FF8A3D}a:hover{color:#FFB07A}
 <style>
 .lm-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#33415A transparent}
 .lm-track:focus-visible,.lm-nav:focus-visible{outline:3px solid #FFB07A;outline-offset:3px}
-.lm-card{flex:0 0 min(280px,78vw);scroll-snap-align:start;background:#1A2538;border-radius:18px;overflow:hidden;margin:0;color:inherit;text-decoration:none;display:flex;flex-direction:column}
+.lm-card{box-sizing:border-box;flex:0 0 min(280px,78vw);scroll-snap-align:start;background:#1A2538;border-radius:18px;overflow:hidden;margin:0;color:inherit;text-decoration:none;display:flex;flex-direction:column}
 .lm-card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#0b1220}
 .lm-card figcaption{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px}
 .lm-card b{font-family:'Space Grotesk',sans-serif;font-size:19px;line-height:1.15;overflow-wrap:anywhere}
 .lm-card span{color:#B7C0D1;font-size:14px;line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lm-empty{flex:1 0 100%;text-align:center;padding:48px 20px;border:2px dashed #263349;border-radius:18px;color:#B7C0D1}
+.lm-empty{box-sizing:border-box;flex:1 0 100%;text-align:center;padding:48px 20px;border:2px dashed #263349;border-radius:18px;color:#B7C0D1}
 .lm-nav{width:44px;height:44px;border-radius:50%;border:2px solid #33415A;background:transparent;color:#E8ECF3;font-size:24px;line-height:1;cursor:pointer}
 .lm-nav:hover{border-color:#FF8A3D;color:#FF8A3D}
 </style>
