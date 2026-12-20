@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TwiML Bin #1: "Wrist Mog Main Menu"
+     Before saving: replace PASTE_BIN_2_URL_HERE with the URL of TwiML Bin #2. -->
+<Response>
+  <Say voice="Polly.Matthew">
+    Thank you for calling the Wrist Mog Crisis Line.
+    You are not alone. Please put down the measuring tape.
+  </Say>
+  <Pause length="1"/>
+  <Gather numDigits="1" timeout="8" method="POST" action="PASTE_BIN_2_URL_HERE">
+    <Say voice="Polly.Matthew">
+      If you were mogged during a handshake, press 1.
+      If you were mogged by a dive watch the size of a hockey puck, press 2.
+      If someone rolled up their sleeves in a meeting and you have not been the same since, press 3.
+      If you mogged yourself in the mirror at point five zoom, press 4.
+      To speak with a counselor, press 0.
+    </Say>
+  </Gather>
+  <Say voice="Polly.Matthew">
+    We didn't hear anything. That's okay. Take your time.
+    Your wrists aren't going anywhere. Visit wrist mogged dot com. Goodbye.
+  </Say>
+</Response>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall of Mogs</title>
+<meta name="claude:search" content="A parody photo wall where people post pictures of the watch that wrist mogged them, companion to a joke crisis hotline site. Visitors browse a grid of watch photos with captions and can submit their own photo with the watch name and a short story. New posts wait in an approval queue until the owner approves them. Dark navy page with orange accents, like a community gallery or photo board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0E1626;--panel:#1A2538;--band:#131D30;--line:#263349;--ink:#E8ECF3;--soft:#B7C0D1;--mute:#8D98AD;--acc:#FF8A3D;--acc2:#FFB07A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;line-height:1.05}
+a{color:var(--acc)}a:hover{color:var(--acc2)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:0 22px;border-radius:12px;border:0;cursor:pointer;background:var(--acc);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
+.hero{padding:48px 0 56px}
+.hero .wrap{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-end;justify-content:space-between}
+.hero h1{font-size:clamp(44px,7vw,76px);letter-spacing:-.02em}
+.hero h1 span{color:var(--acc)}
+.hero p{color:var(--soft);font-size:19px;max-width:560px;margin:18px 0 0}
+.count{font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:700;color:var(--acc);line-height:1}
+.count small{display:block;font:500 15px Inter,sans-serif;color:var(--mute);margin-top:6px}
+</style>
+<header><div class="wrap">
+<a class="logo" href="https://claude.ai/artifact/PbwTwm57bUEE7G8XhFZuiB"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 7V3h6v4M9 17v4h6v-4M12 10v2l1.5 1"/></svg>WRIST MOG CRISIS LINE</a>
+<a href="#post" class="btn">Post your mogger</a>
+</div></header>
+<section class="hero"><div class="wrap">
+<div>
+<h1>The Wall of Mogs.<br><span>Name the watch that did it.</span></h1>
+<p>Every great recovery starts with facing it. Post the watch that mogged you so the rest of us know what's out there.</p>
+</div>
+<div class="count"><span id="n">0</span><small>watches on the wall</small></div>
+</div></section>
+
+<style>
+.wall{background:var(--band);padding:56px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.card{background:var(--panel);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#0b1220}
+.card .b{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px}
+.card h3{font-size:21px}
+.card p{margin:0;color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.card time{color:var(--mute);font-size:13px}
+.empty{grid-column:1/-1;text-align:center;padding:64px 20px;border:2px dashed var(--line);border-radius:18px;color:var(--soft)}
+.empty h3{font-size:26px;color:var(--ink);margin-bottom:8px}
+.status{color:var(--mute);font-size:15px;margin:0 0 20px}
+</style>
+<section class="wall" aria-labelledby="wallh"><div class="wrap">
+<h2 id="wallh" style="font-size:40px;margin-bottom:10px">Known moggers</h2>
+<p class="status" id="st">Loading the wall…</p>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+.post{padding:72px 0}
+.post .wrap{display:flex;flex-wrap:wrap;gap:48px}
+.post .l{flex:1 1 300px}
+.post .l h2{font-size:44px}
+.post .l p{color:var(--soft);font-size:17px}
+.rules{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:10px}
+.rules li{background:var(--panel);border-radius:12px;padding:12px 16px;font-weight:600}
+form{flex:999 1 480px;background:var(--panel);border-radius:22px;padding:30px;display:flex;flex-direction:column;gap:18px}
+label{font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:8px}
+input[type=text],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:96px;resize:vertical}
+.drop{border:2px dashed var(--line);border-radius:16px;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--soft);cursor:pointer;position:relative;overflow:hidden;padding:20px}
+.drop.on{border-color:var(--acc)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1220}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;color:var(--soft)}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--acc);flex:none}
+.msg{margin:0;font-weight:600}
+.msg.ok{color:#3DDC97}.msg.err{color:#FF9A9A}
+</style>
+<section class="post" id="post"><div class="wrap">
+<div class="l">
+<h2>Post your mogger</h2>
+<p>Snap the watch, tell us what happened. A moderator checks every post before it goes on the wall. One post in the queue at a time: sending another replaces it.</p>
+<ul class="rules">
+<li>Watches only</li>
+<li>No faces, no people, no names</li>
+<li>Nothing you didn't take yourself</li>
+</ul>
+</div>
+<form id="f" novalidate>
+<div class="drop" id="drop"><span id="droptxt">Tap to add a photo of the watch<br><small>or drag it here</small></span><input type="file" id="file" accept="image/*" aria-label="Photo of the watch"></div>
+<label for="watch">What watch was it?<input type="text" id="watch" maxlength="60" placeholder="e.g. a steel dive watch the size of a hockey puck"></label>
+<label for="story">What happened? (optional)<textarea id="story" maxlength="240" placeholder="Group project. He rolled up his sleeves. I left early."></textarea></label>
+<label class="check" for="ok"><input type="checkbox" id="ok"><span>This photo shows a watch, not anyone's face, and I took it myself.</span></label>
+<button type="submit" id="send">Send for review</button>
+<p class="msg" id="fmsg" role="status"></p>
+</form>
+</div></section>
+
+<style>
+.mod{padding:0 0 72px;display:none}
+.mod .box{background:var(--panel);border:2px solid var(--acc);border-radius:22px;padding:28px}
+.mod h2{font-size:32px;margin-bottom:6px}
+.mod .grid{margin-top:20px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.acts button{min-height:44px;padding:0 16px;font-size:15px}
+</style>
+<section class="mod" id="mod" aria-labelledby="modh"><div class="wrap"><div class="box">
+<h2 id="modh">Waiting for your approval</h2>
+<p style="color:var(--soft);margin:0">Only you and editors see this queue.</p>
+<div class="grid" id="queue"></div>
+</div></div></section>
+
+<footer style="border-top:1px solid var(--line);padding:28px 0"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;color:var(--mute);font-size:14px">
+<span>A parody site. Not affiliated with any real crisis service.</span>
+<span>If you're actually going through it, call or text 988 (US) — real people, real help.</span>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+const card=(p,acts)=>`<article class="card"><img src="/_blob/${encodeURIComponent(p.img)}" alt="${esc(p.watch)}" loading="lazy"><div class="b"><h3>${esc(p.watch)}</h3>${p.story?`<p>${esc(p.story)}</p>`:''}<time>${esc(when(p.at))}</time>${acts?`<div class="acts"><button data-a="yes" data-id="${esc(p.id)}">Approve</button><button class="ghost" data-a="no" data-id="${esc(p.id)}">Reject</button></div>`:''}</div></article>`;
+let db=null,assets=null,file=null,pending=[];
+
+function emptyWall(msg){$('grid').innerHTML=`<div class="empty"><h3>The wall is empty. For now.</h3><p>${esc(msg)}</p></div>`;}
+emptyWall('Be the first to post the watch that mogged you.');
+
+// photo picking
+const drop=$('drop'),fin=$('file');
+function pick(f){
+  if(!f||!f.type.startsWith('image/')){msg('Pick an image file.','err');return;}
+  file=f;const u=URL.createObjectURL(f);
+  drop.querySelector('img')?.remove();
+  const im=document.createElement('img');im.src=u;im.alt='Your watch photo';drop.insertBefore(im,fin);
+  $('droptxt').style.visibility='hidden';
+}
+fin.addEventListener('change',()=>pick(fin.files[0]));
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,()=>drop.classList.remove('on')));
+drop.addEventListener('drop',ev=>{ev.preventDefault();pick(ev.dataTransfer.files[0])});
+
+function msg(t,k){const m=$('fmsg');m.textContent=t;m.className='msg '+(k||'');}
+
+// shrink to max 1400px JPEG
+function shrink(f){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('resize')),'image/jpeg',.85);};im.onerror=()=>rej(new Error('read'));im.src=URL.createObjectURL(f);});}
+
+$('f').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const watch=$('watch').value.trim(),story=$('story').value.trim();
+  if(!file)return msg('Add a photo of the watch first.','err');
+  if(!watch)return msg('Tell us what watch it was.','err');
+  if(!$('ok').checked)return msg('Tick the box to confirm it\'s just a watch.','err');
+  if(!db||!assets)return msg('Posting is open to people invited to this page. Ask the owner for access.','err');
+  const b=$('send');b.disabled=true;msg('Uploading…');
+  try{
+    const blob=await shrink(file);
+    const up=await assets.upload(new File([blob],'watch.jpg',{type:'image/jpeg'}));
+    const uid=await (await window.claude.use('user'))?.id();
+    if(!uid)throw new Error('Sign in to post.');
+    await db.doc('inbox/'+uid).set({img:up.id,watch:watch.slice(0,60),story:story.slice(0,240),at:Date.now()});
+    $('f').reset();file=null;drop.querySelector('img')?.remove();$('droptxt').style.visibility='';
+    msg('Sent. Stay strong — it\'ll show up once a moderator approves it.','ok');
+  }catch(e){msg('That didn\'t go through. '+(e?.message||'Try again.'),'err');}
+  b.disabled=false;
+});
+
+// moderation
+$('queue').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button[data-a]');if(!b)return;
+  const p=pending.find(x=>x.id===b.dataset.id);if(!p)return;
+  b.disabled=true;
+  try{
+    if(b.dataset.a==='yes')await db.doc('posts/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({img:p.img,watch:p.watch,story:p.story||'',at:p.at||Date.now()});
+    await db.doc('inbox/'+p.id).delete();
+  }catch(e){b.disabled=false;alertBox(e);}
+});
+function alertBox(e){const q=$('queue');const d=document.createElement('p');d.className='msg err';d.textContent='Could not update: '+(e?.message||'try again');q.before(d);}
+
+(async()=>{
+  const cl=window.claude;
+  if(!cl){ $('st').textContent='Open this page on claude.ai to see the wall.';return;}
+  const t=setTimeout(()=>{$('st').textContent='The wall is taking a while to load.'},10000);
+  [db,assets]=await Promise.all([cl.use('db'),cl.use('assets')]);
+  const user=await cl.use('user');
+  if(!db){clearTimeout(t);$('st').textContent='Sign in to claude.ai to see the wall.';return;}
+  db.collection('posts').orderBy('at','desc').onSnapshot(s=>{
+    clearTimeout(t);
+    const ps=s.docs.map(d=>({id:d.id,...d.data()}));
+    $('n').textContent=ps.length;
+    $('st').textContent=ps.length?'Newest first.':'';
+    if(ps.length)$('grid').innerHTML=ps.map(p=>card(p)).join('');
+    else emptyWall('Be the first to post the watch that mogged you.');
+  },e=>{clearTimeout(t);$('st').textContent='Could not load the wall right now.';});
+  const mod=user?await user.canEdit():false;
+  if(mod){
+    $('mod').style.display='block';
+    db.collection('inbox').orderBy('at','asc').onSnapshot(s=>{
+      pending=s.docs.map(d=>({id:d.id,...d.data()}));
+      $('queue').innerHTML=pending.length?pending.map(p=>card(p,true)).join(''):'<div class="empty"><h3>Queue is clear.</h3><p>No new moggers to review.</p></div>';
+    },()=>{});
+  }
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#watch,#story').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
