@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Moderation — Wall of Mogs</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1626;--panel:#1A2538;--line:#263349;--ink:#E8ECF3;--soft:#B7C0D1;--mute:#8D98AD;--acc:#FF8A3D}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 64px}
+h1,h2{font-family:'Space Grotesk',sans-serif;margin:0 0 8px}
+h1{font-size:36px}h2{font-size:26px;margin-top:36px}
+p{color:var(--soft)}
+a{color:var(--acc)}
+form{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;flex:1 1 240px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--acc);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid #FFB07A;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:14px}
+.card{background:var(--panel);border-radius:16px;overflow:hidden}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#0b1220}
+.card .b{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.card p{margin:0;font-size:14px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.msg{font-weight:600}.err{color:#FF9A9A}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Wall of Mogs · moderation</h1>
+<p>Approve posts to put them on the <a href="/wall">wall</a>. Rejecting deletes the photo for good.</p>
+<form id="login"><label for="key" style="position:absolute;left:-9999px">Admin key</label><input type="password" id="key" placeholder="Admin key" autocomplete="current-password"><button type="submit">Open queue</button></form>
+<p class="msg" id="m" role="status"></p>
+<div id="main" hidden>
+<h2>Waiting for approval (<span id="pc">0</span>)</h2>
+<div class="grid" id="pending"></div>
+<h2>On the wall (<span id="ac">0</span>)</h2>
+<div class="grid" id="live"></div>
+</div>
+</div>
+<script>
+{
+const $ = i => document.getElementById(i);
+let key = '';
+try { key = sessionStorage.getItem('wm-admin') || ''; } catch {}
+
+function card(p, acts) {
+  const d = document.createElement('div'); d.className = 'card';
+  const img = document.createElement('img'); img.src = p.img; img.alt = p.watch; img.loading = 'lazy';
+  const b = document.createElement('div'); b.className = 'b';
+  const h = document.createElement('h3'); h.textContent = p.watch; b.append(h);
+  if (p.story) { const s = document.createElement('p'); s.textContent = p.story; b.append(s); }
+  const t = document.createElement('p'); t.textContent = new Date(p.at).toLocaleString(); b.append(t);
+  const a = document.createElement('div'); a.className = 'acts';
+  for (const [label, action, ghost] of acts) {
+    const btn = document.createElement('button'); btn.textContent = label; if (ghost) btn.className = 'ghost';
+    btn.onclick = () => act(p.ref, action, btn); a.append(btn);
+  }
+  b.append(a); d.append(img, b); return d;
+}
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'x-admin-key': key, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+
+async function load() {
+  $('m').textContent = 'Loading…'; $('m').className = 'msg';
+  try {
+    const [p, l] = await Promise.all([api('/api/pending'), fetch('/api/posts?fresh=' + Date.now()).then(r => r.json())]);
+    try { sessionStorage.setItem('wm-admin', key); } catch {}
+    $('main').hidden = false; $('login').hidden = true; $('m').textContent = '';
+    $('pc').textContent = p.pending.length; $('ac').textContent = (l.posts || []).length;
+    $('pending').replaceChildren(...p.pending.map(x => card(x, [['Approve', 'approve'], ['Reject', 'reject', 1]])));
+    if (!p.pending.length) $('pending').textContent = 'Queue is clear.';
+    $('live').replaceChildren(...(l.posts || []).map(x => card(x, [['Remove from wall', 'remove', 1]])));
+  } catch (e) {
+    $('m').textContent = e.message; $('m').className = 'msg err';
+    $('login').hidden = false;
+  }
+}
+
+async function act(ref, action, btn) {
+  btn.disabled = true;
+  try { await api('/api/moderate', { ref, action }); await load(); }
+  catch (e) { btn.disabled = false; $('m').textContent = e.message; $('m').className = 'msg err'; }
+}
+
+$('login').addEventListener('submit', e => { e.preventDefault(); key = $('key').value.trim(); if (key) load(); });
+if (key) load();
+}
+</script>
+</body>
+</html>
