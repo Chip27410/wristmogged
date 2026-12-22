@@ -1,19 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- TwiML Bin #2: "Wrist Mog Response"
+     {{Digits}} is filled in automatically with the key the caller pressed. -->
 <Response>
   <Say voice="Polly.Matthew">
-    You pressed {{Digits}}. We could hear the wrist behind it.
+    You pressed {{Digits}}. Thank you for your honesty. That took real wrist strength.
   </Say>
   <Pause length="1"/>
   <Say voice="Polly.Matthew">
-    Your mog has been logged. All of our agents have seen your wrist and gone home.
-    To complete your report, please do the following.
-    One. Roll the sleeve. Slowly.
-    Two. Rest your wrist on the nearest surface.
-    Three. Take the photo. No faces. The wrist does the talking.
+    Unfortunately, all of our counselors are currently doing forearm curls.
+    While you wait, please try the following.
+    One. Step away from the mirror.
+    Two. Put on the chunkiest watch you own.
+    Three. Touch grass. Grass does not have wrists. Grass cannot mog you.
   </Say>
   <Pause length="1"/>
   <Say voice="Polly.Matthew">
-    Then post it to the Wall of Mogs, at wrist mogged dot com.
-    Please mog responsibly. This line is a parody. Goodbye.
+    Remember: your wrists are valid. Bones are mostly genetics.
+    Nobody at your funeral will mention your wrists.
+    To post the watch that mogged you, visit wrist mogged dot com.
+  </Say>
+  <Pause length="1"/>
+  <Say voice="Polly.Matthew">
+    This line is a parody. If you are actually going through something, hang up and call or text 9 8 8. Goodbye.
   </Say>
 </Response>
