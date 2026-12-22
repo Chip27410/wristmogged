@@ -1,5 +1,24 @@
-import { put, del, head } from '@vercel/blob';
+import { put, del, head, list } from '@vercel/blob';
 import { isAdmin, readJson } from './_lib.js';
+import { igReady, publishToInstagram } from './_ig.js';
+
+const json = { access: 'public', contentType: 'application/json', addRandomSuffix: true };
+
+// Posts at most once per photo: an ig/<id> marker is saved after it goes out.
+async function toInstagram(post) {
+  if (!post.ig) return { status: 'skipped', note: 'the sender was not asked for Instagram permission' };
+  if (!igReady()) return { status: 'skipped', note: 'Instagram is not connected' };
+  try {
+    const { blobs } = await list({ prefix: `ig/${post.id}`, limit: 1 });
+    if (blobs.length) return { status: 'posted', note: 'already on Instagram' };
+    const mediaId = await publishToInstagram(post);
+    await put(`ig/${post.id}.json`, JSON.stringify({ id: post.id, mediaId, at: Date.now() }), json);
+    return { status: 'posted' };
+  } catch (e) {
+    console.error('instagram post failed', post.id, e.code, e.message);
+    return { status: 'failed', note: e.message };
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
@@ -10,20 +29,20 @@ export default async function handler(req, res) {
     const meta = await head(String(ref || ''));
     const isPending = meta.pathname.startsWith('pending/');
     const isApproved = meta.pathname.startsWith('approved/');
-    if (!isPending && !isApproved) return res.status(400).json({ error: 'Not a post.' });
+    const allowed = isPending ? ['approve', 'approve-wall', 'reject'] : isApproved ? ['remove', 'instagram'] : [];
+    if (!allowed.includes(action)) return res.status(400).json({ error: 'Unknown action.' });
     const post = await readJson(meta.url);
-    if (isApproved) {
-      if (action !== 'remove') return res.status(400).json({ error: 'Unknown action.' });
-      await del([meta.url, post.img]);
-    } else if (action === 'approve') {
-      await put(`approved/${post.id}.json`, JSON.stringify(post), { access: 'public', contentType: 'application/json', addRandomSuffix: true });
+    let instagram;
+    if (action === 'approve' || action === 'approve-wall') {
+      await put(`approved/${post.id}.json`, JSON.stringify(post), json);
       await del(meta.url);
-    } else if (action === 'reject') {
-      await del([meta.url, post.img]);
+      if (action === 'approve') instagram = await toInstagram(post);
+    } else if (action === 'instagram') {
+      instagram = await toInstagram(post);
     } else {
-      return res.status(400).json({ error: 'Unknown action.' });
+      await del([meta.url, post.img]);
     }
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, instagram });
   } catch (e) {
     console.error('moderate failed', e);
     return res.status(500).json({ error: 'Could not update that post.' });

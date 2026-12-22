@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #FFB07A;outline-offse
 <body>
 <div class="wrap">
 <h1>Wall of Mogs · moderation</h1>
-<p>Approve posts to put them on the <a href="/wall">wall</a>. Rejecting deletes the photo for good.</p>
+<p>Approve puts a photo on the <a href="/wall">wall</a> and posts it to <a href="https://www.instagram.com/wristmogging/">Instagram</a>. Wall only skips Instagram. Rejecting deletes the photo for good.</p>
 <form id="login"><label for="key" style="position:absolute;left:-9999px">Admin key</label><input type="password" id="key" placeholder="Admin key" autocomplete="current-password"><button type="submit">Open queue</button></form>
 <p class="msg" id="m" role="status"></p>
 <div id="main" hidden>
@@ -80,9 +80,9 @@ async function load() {
     $('main').hidden = false; $('login').hidden = true; $('m').textContent = '';
     $('pc').textContent = p.pending.length; const live = (l.posts || []).filter(x => !x.sample);
     $('ac').textContent = live.length;
-    $('pending').replaceChildren(...p.pending.map(x => card(x, [['Approve', 'approve'], ['Reject', 'reject', 1]])));
+    $('pending').replaceChildren(...p.pending.map(x => card(x, x.ig ? [['Approve', 'approve'], ['Wall only', 'approve-wall', 1], ['Reject', 'reject', 1]] : [['Approve (wall only)', 'approve-wall'], ['Reject', 'reject', 1]])));
     if (!p.pending.length) $('pending').textContent = 'Queue is clear.';
-    $('live').replaceChildren(...live.map(x => card(x, [['Remove from wall', 'remove', 1]])));
+    $('live').replaceChildren(...live.map(x => card(x, [...(x.ig && !p.onInstagram.includes(x.id) ? [['Post to Instagram', 'instagram']] : []), ['Remove from wall', 'remove', 1]])));
   } catch (e) {
     $('m').textContent = e.message; $('m').className = 'msg err';
     $('login').hidden = false;
@@ -90,9 +90,18 @@ async function load() {
 }
 
 async function act(ref, action, btn) {
-  btn.disabled = true;
-  try { await api('/api/moderate', { ref, action }); await load(); }
-  catch (e) { btn.disabled = false; $('m').textContent = e.message; $('m').className = 'msg err'; }
+  btn.closest('.acts').querySelectorAll('button').forEach(b => b.disabled = true);
+  if (action === 'approve' || action === 'instagram') { $('m').className = 'msg'; $('m').textContent = 'Posting to Instagram… this can take up to a minute.'; }
+  try {
+    const d = await api('/api/moderate', { ref, action }); await load();
+    const i = d.instagram;
+    if (i) {
+      const bad = i.status === 'failed';
+      $('m').className = bad ? 'msg err' : 'msg';
+      $('m').textContent = i.status === 'posted' ? 'Posted to the wall and Instagram.' : `On the wall, but not Instagram: ${i.note}` + (bad ? ' Check @wristmogging before trying again.' : '');
+    }
+  }
+  catch (e) { btn.closest('.acts').querySelectorAll('button').forEach(b => b.disabled = false); $('m').textContent = e.message; $('m').className = 'msg err'; }
 }
 
 $('login').addEventListener('submit', e => { e.preventDefault(); key = $('key').value.trim(); if (key) load(); });

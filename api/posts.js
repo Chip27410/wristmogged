@@ -7,7 +7,7 @@ export default async function handler(req, res) {
     const { blobs } = await list({ prefix: 'approved/', limit: 500 });
     const posts = (await Promise.all(blobs.map(b => readJson(b.url).then(p => ({ ...p, ref: b.url })).catch(() => null))))
       .filter(Boolean)
-      .map(({ id, img, watch, story, at, ref }) => ({ id, img, watch, story, at, ref }))
+      .map(({ id, img, watch, story, at, ig, ref }) => ({ id, img, watch, story, at, ig, ref }))
       .sort((a, b) => b.at - a.at);
     if (posts.length < SAMPLE_UNTIL) posts.push(...samples);
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=300');
