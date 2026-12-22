@@ -12,7 +12,7 @@ export default async function handler(req, res) {
 
   const watch = clean(b.watch, 60);
   const story = clean(b.story, 240);
-  if (!watch) return res.status(400).json({ error: 'Tell us what watch it was.' });
+  if (!watch) return res.status(400).json({ error: 'Give your mog a title.' });
 
   let img;
   try { img = Buffer.from(String(b.image || ''), 'base64'); } catch { img = null; }

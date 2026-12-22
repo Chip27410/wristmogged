@@ -1,6 +1,6 @@
 # wristmogged.com
 
-The Wrist Mog Crisis Line, a parody site.
+A parody site where people post their wrists mid-mog.
 
 - `index.html` is the main site (deployed on Vercel)
 - `wall/` is the public Wall of Mogs; `admin/` is the moderation page
