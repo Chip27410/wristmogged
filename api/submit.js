@@ -26,7 +26,7 @@ export default async function handler(req, res) {
 
     const id = newId();
     const photo = await put(`img/${id}.jpg`, img, { access: 'public', contentType: 'image/jpeg', addRandomSuffix: true });
-    const post = { id, img: photo.url, watch, story, at: Date.now() };
+    const post = { id, img: photo.url, watch, story, ig: b.ig === true, at: Date.now() }; // ig: sender agreed to Instagram
     await put(`pending/${id}.json`, JSON.stringify(post), { access: 'public', contentType: 'application/json', addRandomSuffix: true });
     return res.status(200).json({ ok: true });
   } catch (e) {
